@@ -5,6 +5,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(requestLogger);
+app.use(express.json());
 
 app.get('/', (req, res) => {
   res.send('Welcome to the User REST API!');
