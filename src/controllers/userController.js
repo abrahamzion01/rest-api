@@ -30,6 +30,33 @@ function validateUserInput({ name, email, age }) {
 }
 
 /**
+ * Validates a partial user payload for updates.
+ * Only provided fields are checked. Requires at least one updatable field.
+ */
+function validateUserUpdate(payload) {
+  const errors = [];
+  const { name, email, age } = payload;
+
+  if (name === undefined && email === undefined && age === undefined) {
+    errors.push('at least one updatable field (name, email, age) must be provided');
+  }
+
+  if (name !== undefined && (typeof name !== 'string' || name.trim() === '')) {
+    errors.push('name must be a non-empty string');
+  }
+
+  if (email !== undefined && (typeof email !== 'string' || !EMAIL_PATTERN.test(email))) {
+    errors.push('email must be a valid email address');
+  }
+
+  if (age !== undefined && (!Number.isInteger(age) || age < 1 || age > 120)) {
+    errors.push('age must be an integer between 1 and 120');
+  }
+
+  return errors;
+}
+
+/**
  * GET /api/users
  * Returns the full list of users.
  */
@@ -116,4 +143,45 @@ function replaceUser(req, res) {
   res.json(updated);
 }
 
-module.exports = { listUsers, getUser, createUser, replaceUser };
+/**
+ * PATCH /api/users/:id
+ * Partially updates the provided fields of an existing user.
+ */
+function patchUser(req, res) {
+  const id = Number(req.params.id);
+  const existing = getUserById(id);
+
+  if (!existing) {
+    return res.status(404).json({
+      error: 'Not Found',
+      message: `User with id ${id} not found`,
+    });
+  }
+
+  const payload = req.body || {};
+  const errors = validateUserUpdate(payload);
+
+  if (errors.length > 0) {
+    return res.status(400).json({
+      error: 'Bad Request',
+      message: 'Invalid user data',
+      details: errors,
+    });
+  }
+
+  const changes = {};
+  if (payload.name !== undefined) changes.name = payload.name.trim();
+  if (payload.email !== undefined) changes.email = payload.email.trim();
+  if (payload.age !== undefined) changes.age = payload.age;
+
+  const updated = modifyUser(id, changes);
+  res.json(updated);
+}
+
+module.exports = {
+  listUsers,
+  getUser,
+  createUser,
+  replaceUser,
+  patchUser,
+};
