@@ -1,7 +1,10 @@
 const express = require('express');
+const requestLogger = require('./middleware/logger');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+app.use(requestLogger);
 
 app.get('/', (req, res) => {
   res.send('Welcome to the User REST API!');
