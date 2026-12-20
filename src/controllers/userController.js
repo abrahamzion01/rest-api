@@ -4,6 +4,30 @@ const {
   createUser: addUser,
 } = require('../data/users');
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Validates a user payload for creation.
+ * Returns an array of human-readable error messages (empty when valid).
+ */
+function validateUserInput({ name, email, age }) {
+  const errors = [];
+
+  if (typeof name !== 'string' || name.trim() === '') {
+    errors.push('name is required and must be a non-empty string');
+  }
+
+  if (typeof email !== 'string' || !EMAIL_PATTERN.test(email)) {
+    errors.push('email is required and must be a valid email address');
+  }
+
+  if (!Number.isInteger(age) || age < 1 || age > 120) {
+    errors.push('age is required and must be an integer between 1 and 120');
+  }
+
+  return errors;
+}
+
 /**
  * GET /api/users
  * Returns the full list of users.
@@ -35,8 +59,19 @@ function getUser(req, res) {
  * Creates a new user from the request body.
  */
 function createUser(req, res) {
-  const { name, email, age } = req.body;
-  const user = addUser({ name, email, age });
+  const payload = req.body || {};
+  const errors = validateUserInput(payload);
+
+  if (errors.length > 0) {
+    return res.status(400).json({
+      error: 'Bad Request',
+      message: 'Invalid user data',
+      details: errors,
+    });
+  }
+
+  const { name, email, age } = payload;
+  const user = addUser({ name: name.trim(), email: email.trim(), age });
 
   res
     .status(201)
