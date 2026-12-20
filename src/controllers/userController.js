@@ -12,11 +12,60 @@ const {
 } = require('../data/users');
 
 /**
+ * Parses a numeric query string value and validates its range.
+ */
+function parseIntegerQuery(value, fieldName, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
+  const parsed = Number(value);
+
+  if (!Number.isInteger(parsed) || parsed < min || parsed > max) {
+    const range = max === Number.MAX_SAFE_INTEGER ? `>= ${min}` : `between ${min} and ${max}`;
+    throw ApiError.badRequest(`${fieldName} must be an integer ${range}`);
+  }
+
+  return parsed;
+}
+
+/**
  * GET /api/users
- * Returns the full list of users.
+ * Lists users with optional filtering (name, minAge, maxAge)
+ * and pagination (page, limit).
  */
 function listUsers(req, res) {
-  res.json(getAllUsers());
+  const { name, minAge, maxAge, page = '1', limit = '10' } = req.query;
+
+  let users = getAllUsers();
+
+  if (name !== undefined) {
+    const needle = String(name).trim().toLowerCase();
+    users = users.filter((user) => user.name.toLowerCase().includes(needle));
+  }
+
+  if (minAge !== undefined) {
+    const min = parseIntegerQuery(minAge, 'minAge', { min: 0, max: 120 });
+    users = users.filter((user) => user.age >= min);
+  }
+
+  if (maxAge !== undefined) {
+    const max = parseIntegerQuery(maxAge, 'maxAge', { min: 0, max: 120 });
+    users = users.filter((user) => user.age <= max);
+  }
+
+  const pageNumber = parseIntegerQuery(page, 'page', { min: 1 });
+  const pageSize = parseIntegerQuery(limit, 'limit', { min: 1, max: 100 });
+
+  const total = users.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const start = (pageNumber - 1) * pageSize;
+
+  res.json({
+    data: users.slice(start, start + pageSize),
+    pagination: {
+      total,
+      page: pageNumber,
+      limit: pageSize,
+      totalPages,
+    },
+  });
 }
 
 /**
