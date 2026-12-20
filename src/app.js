@@ -15,6 +15,15 @@ app.get('/', (req, res) => {
   res.send('Welcome to the User REST API!');
 });
 
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // User resource routes
 app.use('/api/users', userRoutes);
 
