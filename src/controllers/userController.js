@@ -6,6 +6,7 @@ const {
 const {
   getAllUsers,
   getUserById,
+  getUserByEmail,
   createUser: addUser,
   updateUser: modifyUser,
   deleteUser: removeUser,
@@ -96,7 +97,13 @@ function createUser(req, res) {
   }
 
   const { name, email, age } = payload;
-  const user = addUser({ name: name.trim(), email: email.trim(), age });
+  const normalizedEmail = email.trim();
+
+  if (getUserByEmail(normalizedEmail)) {
+    throw ApiError.conflict(`A user with email ${normalizedEmail} already exists`);
+  }
+
+  const user = addUser({ name: name.trim(), email: normalizedEmail, age });
 
   res
     .status(201)
@@ -124,9 +131,16 @@ function replaceUser(req, res) {
   }
 
   const { name, email, age } = payload;
+  const normalizedEmail = email.trim();
+  const duplicate = getUserByEmail(normalizedEmail);
+
+  if (duplicate && duplicate.id !== id) {
+    throw ApiError.conflict(`A user with email ${normalizedEmail} already exists`);
+  }
+
   const updated = modifyUser(id, {
     name: name.trim(),
-    email: email.trim(),
+    email: normalizedEmail,
     age,
   });
 
@@ -154,7 +168,16 @@ function patchUser(req, res) {
 
   const changes = {};
   if (payload.name !== undefined) changes.name = payload.name.trim();
-  if (payload.email !== undefined) changes.email = payload.email.trim();
+  if (payload.email !== undefined) {
+    const normalizedEmail = payload.email.trim();
+    const duplicate = getUserByEmail(normalizedEmail);
+
+    if (duplicate && duplicate.id !== id) {
+      throw ApiError.conflict(`A user with email ${normalizedEmail} already exists`);
+    }
+
+    changes.email = normalizedEmail;
+  }
   if (payload.age !== undefined) changes.age = payload.age;
 
   const updated = modifyUser(id, changes);
