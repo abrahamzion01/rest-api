@@ -2,6 +2,7 @@ const {
   getAllUsers,
   getUserById,
   createUser: addUser,
+  updateUser: modifyUser,
 } = require('../data/users');
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -79,4 +80,40 @@ function createUser(req, res) {
     .json(user);
 }
 
-module.exports = { listUsers, getUser, createUser };
+/**
+ * PUT /api/users/:id
+ * Fully replaces a user's mutable fields.
+ */
+function replaceUser(req, res) {
+  const id = Number(req.params.id);
+  const existing = getUserById(id);
+
+  if (!existing) {
+    return res.status(404).json({
+      error: 'Not Found',
+      message: `User with id ${id} not found`,
+    });
+  }
+
+  const payload = req.body || {};
+  const errors = validateUserInput(payload);
+
+  if (errors.length > 0) {
+    return res.status(400).json({
+      error: 'Bad Request',
+      message: 'Invalid user data',
+      details: errors,
+    });
+  }
+
+  const { name, email, age } = payload;
+  const updated = modifyUser(id, {
+    name: name.trim(),
+    email: email.trim(),
+    age,
+  });
+
+  res.json(updated);
+}
+
+module.exports = { listUsers, getUser, createUser, replaceUser };
