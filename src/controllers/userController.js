@@ -3,6 +3,7 @@ const {
   validateUserInput,
   validateUserUpdate,
 } = require('../utils/validateUser');
+const parseUserId = require('../utils/parseUserId');
 const {
   getAllUsers,
   getUserById,
@@ -74,7 +75,7 @@ function listUsers(req, res) {
  * Returns a single user or 404 if it does not exist.
  */
 function getUser(req, res) {
-  const id = Number(req.params.id);
+  const id = parseUserId(req.params.id);
   const user = getUserById(id);
 
   if (!user) {
@@ -116,7 +117,7 @@ function createUser(req, res) {
  * Fully replaces a user's mutable fields.
  */
 function replaceUser(req, res) {
-  const id = Number(req.params.id);
+  const id = parseUserId(req.params.id);
   const existing = getUserById(id);
 
   if (!existing) {
@@ -152,7 +153,7 @@ function replaceUser(req, res) {
  * Partially updates the provided fields of an existing user.
  */
 function patchUser(req, res) {
-  const id = Number(req.params.id);
+  const id = parseUserId(req.params.id);
   const existing = getUserById(id);
 
   if (!existing) {
@@ -189,7 +190,7 @@ function patchUser(req, res) {
  * Removes a user. Returns 204 No Content on success.
  */
 function deleteUser(req, res) {
-  const id = Number(req.params.id);
+  const id = parseUserId(req.params.id);
   const deleted = removeUser(id);
 
   if (!deleted) {
