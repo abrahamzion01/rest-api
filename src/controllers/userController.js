@@ -1,3 +1,4 @@
+const ApiError = require('../utils/ApiError');
 const {
   getAllUsers,
   getUserById,
@@ -74,10 +75,7 @@ function getUser(req, res) {
   const user = getUserById(id);
 
   if (!user) {
-    return res.status(404).json({
-      error: 'Not Found',
-      message: `User with id ${id} not found`,
-    });
+    throw ApiError.notFound(`User with id ${id} not found`);
   }
 
   res.json(user);
@@ -92,11 +90,7 @@ function createUser(req, res) {
   const errors = validateUserInput(payload);
 
   if (errors.length > 0) {
-    return res.status(400).json({
-      error: 'Bad Request',
-      message: 'Invalid user data',
-      details: errors,
-    });
+    throw ApiError.badRequest('Invalid user data', errors);
   }
 
   const { name, email, age } = payload;
@@ -117,21 +111,14 @@ function replaceUser(req, res) {
   const existing = getUserById(id);
 
   if (!existing) {
-    return res.status(404).json({
-      error: 'Not Found',
-      message: `User with id ${id} not found`,
-    });
+    throw ApiError.notFound(`User with id ${id} not found`);
   }
 
   const payload = req.body || {};
   const errors = validateUserInput(payload);
 
   if (errors.length > 0) {
-    return res.status(400).json({
-      error: 'Bad Request',
-      message: 'Invalid user data',
-      details: errors,
-    });
+    throw ApiError.badRequest('Invalid user data', errors);
   }
 
   const { name, email, age } = payload;
@@ -153,21 +140,14 @@ function patchUser(req, res) {
   const existing = getUserById(id);
 
   if (!existing) {
-    return res.status(404).json({
-      error: 'Not Found',
-      message: `User with id ${id} not found`,
-    });
+    throw ApiError.notFound(`User with id ${id} not found`);
   }
 
   const payload = req.body || {};
   const errors = validateUserUpdate(payload);
 
   if (errors.length > 0) {
-    return res.status(400).json({
-      error: 'Bad Request',
-      message: 'Invalid user data',
-      details: errors,
-    });
+    throw ApiError.badRequest('Invalid user data', errors);
   }
 
   const changes = {};
@@ -188,10 +168,7 @@ function deleteUser(req, res) {
   const deleted = removeUser(id);
 
   if (!deleted) {
-    return res.status(404).json({
-      error: 'Not Found',
-      message: `User with id ${id} not found`,
-    });
+    throw ApiError.notFound(`User with id ${id} not found`);
   }
 
   res.status(204).end();
