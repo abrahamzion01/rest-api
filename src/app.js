@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const config = require('./config');
 const requestLogger = require('./middleware/logger');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
@@ -8,7 +9,7 @@ const userRoutes = require('./routes/userRoutes');
 const app = express();
 
 // Global middleware
-app.use(cors());
+app.use(cors({ origin: config.corsOrigin }));
 app.use(requestLogger);
 app.use(express.json());
 
