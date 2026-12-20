@@ -38,7 +38,10 @@ function createUser(req, res) {
   const { name, email, age } = req.body;
   const user = addUser({ name, email, age });
 
-  res.status(201).json(user);
+  res
+    .status(201)
+    .location(`${req.baseUrl}/${user.id}`)
+    .json(user);
 }
 
 module.exports = { listUsers, getUser, createUser };
