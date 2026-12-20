@@ -3,6 +3,7 @@ const {
   getUserById,
   createUser: addUser,
   updateUser: modifyUser,
+  deleteUser: removeUser,
 } = require('../data/users');
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -178,10 +179,29 @@ function patchUser(req, res) {
   res.json(updated);
 }
 
+/**
+ * DELETE /api/users/:id
+ * Removes a user. Returns 204 No Content on success.
+ */
+function deleteUser(req, res) {
+  const id = Number(req.params.id);
+  const deleted = removeUser(id);
+
+  if (!deleted) {
+    return res.status(404).json({
+      error: 'Not Found',
+      message: `User with id ${id} not found`,
+    });
+  }
+
+  res.status(204).end();
+}
+
 module.exports = {
   listUsers,
   getUser,
   createUser,
   replaceUser,
   patchUser,
+  deleteUser,
 };
