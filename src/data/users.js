@@ -3,13 +3,25 @@
  * Acts as a stand-in for a real database so the API can focus on HTTP behavior.
  */
 
-const users = [
+const SEED_USERS = [
   { id: 1, name: 'Alice Johnson', email: 'alice@example.com', age: 28 },
   { id: 2, name: 'Bob Smith', email: 'bob@example.com', age: 34 },
   { id: 3, name: 'Charlie Brown', email: 'charlie@example.com', age: 22 },
 ];
 
-let nextId = users.length + 1;
+let users = [];
+let nextId = 1;
+
+/**
+ * Restores the store to its initial seed data.
+ * Primarily useful for tests that need a clean slate.
+ */
+function resetUsers() {
+  users = SEED_USERS.map((user) => ({ ...user }));
+  nextId = SEED_USERS.length + 1;
+}
+
+resetUsers();
 
 function getAllUsers() {
   return users;
@@ -45,6 +57,7 @@ function deleteUser(id) {
 }
 
 module.exports = {
+  resetUsers,
   getAllUsers,
   getUserById,
   getUserByEmail,
