@@ -1,4 +1,8 @@
-const { getAllUsers, getUserById } = require('../data/users');
+const {
+  getAllUsers,
+  getUserById,
+  createUser: addUser,
+} = require('../data/users');
 
 /**
  * GET /api/users
@@ -26,4 +30,15 @@ function getUser(req, res) {
   res.json(user);
 }
 
-module.exports = { listUsers, getUser };
+/**
+ * POST /api/users
+ * Creates a new user from the request body.
+ */
+function createUser(req, res) {
+  const { name, email, age } = req.body;
+  const user = addUser({ name, email, age });
+
+  res.status(201).json(user);
+}
+
+module.exports = { listUsers, getUser, createUser };
