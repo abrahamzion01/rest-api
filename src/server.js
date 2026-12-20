@@ -1,7 +1,7 @@
 const express = require('express');
 const requestLogger = require('./middleware/logger');
 const notFound = require('./middleware/notFound');
-const { getAllUsers } = require('./data/users');
+const { getAllUsers, getUserById } = require('./data/users');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,6 +16,21 @@ app.get('/', (req, res) => {
 // List all users
 app.get('/api/users', (req, res) => {
   res.json(getAllUsers());
+});
+
+// Get a single user by id
+app.get('/api/users/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const user = getUserById(id);
+
+  if (!user) {
+    return res.status(404).json({
+      error: 'Not Found',
+      message: `User with id ${id} not found`,
+    });
+  }
+
+  res.json(user);
 });
 
 app.use(notFound);
